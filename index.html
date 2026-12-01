@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Today in New York</title>
+  </head>
+  <body>
+    <noscript>
+      <style>
+        .strip { display: none; }
+      </style>
+      <p class="fallback">This widget needs JavaScript for the date and the New York forecast.</p>
+    </noscript>
+    <main class="strip">
+      <div class="mark" id="mark" aria-hidden="true"></div>
+      <p class="copy">
+        <span class="line">today is <strong id="date"></strong></span>
+        <span class="line" id="report" aria-live="polite">loading the forecast</span>
+      </p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
