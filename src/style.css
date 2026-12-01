@@ -69,8 +69,10 @@ body {
 }
 
 strong {
+  font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 .fallback {
@@ -216,6 +218,10 @@ strong {
 @media (max-width: 640px) {
   body {
     font-size: 15px;
+  }
+
+  strong {
+    font-size: 20px;
   }
 
   .strip {
