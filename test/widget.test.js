@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { dateKey, formatToday } from "../src/date.js";
 import { forecastSentence, parseForecast } from "../src/forecast.js";
+import { codeFromForecast, forecastFromNws } from "../src/nws.js";
 import { describeDay } from "../src/phrase.js";
 import { describeWind } from "../src/wind.js";
 
@@ -226,6 +227,62 @@ test("mentions wind only when the daytime wind is significant", () => {
   assert.equal(
     forecastSentence("sunny all day", 60, 48, describeWind(sunnyAndWindy)),
     "it is sunny all day, and windy, with a high of 60° and a low of 48°",
+  );
+});
+
+test("reads a weather service forecast when the primary feed is down", () => {
+  assert.equal(codeFromForecast("Mostly Sunny"), 1);
+  assert.equal(codeFromForecast("Partly Cloudy"), 2);
+  assert.equal(codeFromForecast("Mostly Cloudy"), 3);
+  assert.equal(codeFromForecast("Slight Chance Light Rain"), 61);
+  assert.equal(codeFromForecast("Chance Showers And Thunderstorms"), 95);
+
+  const grid = {
+    properties: {
+      temperature: {
+        values: [
+          { validTime: "2026-12-01T05:00:00+00:00/PT8H", value: 6.111111111111111 },
+          { validTime: "2026-12-01T13:00:00+00:00/PT8H", value: 10.555555555555555 },
+          { validTime: "2026-12-01T21:00:00+00:00/PT8H", value: 7.222222222222222 },
+        ],
+      },
+      skyCover: {
+        values: [{ validTime: "2026-12-01T05:00:00+00:00/PT24H", value: 20 }],
+      },
+      windSpeed: {
+        values: [{ validTime: "2026-12-01T05:00:00+00:00/PT24H", value: 16 }],
+      },
+      windGust: {
+        values: [{ validTime: "2026-12-01T05:00:00+00:00/PT24H", value: 24 }],
+      },
+      weather: { values: [] },
+    },
+  };
+  const hourly = {
+    properties: {
+      periods: [
+        { startTime: "2026-12-01T08:00:00-05:00", shortForecast: "Mostly Sunny", windSpeed: "12 mph" },
+        { startTime: "2026-12-01T11:00:00-05:00", shortForecast: "Sunny", windSpeed: "9 mph" },
+        { startTime: "2026-12-01T16:00:00-05:00", shortForecast: "Mostly Sunny", windSpeed: "6 mph" },
+        { startTime: "2026-12-01T17:00:00-05:00", shortForecast: "Partly Cloudy", windSpeed: "5 mph" },
+        { startTime: "2026-12-01T19:00:00-05:00", shortForecast: "Mostly Cloudy", windSpeed: "5 mph" },
+        { startTime: "2026-12-01T20:00:00-05:00", shortForecast: "Mostly Cloudy", windSpeed: "5 mph" },
+      ],
+    },
+  };
+
+  const parsed = forecastFromNws(grid, hourly, "2026-12-01");
+  assert.equal(parsed.temps.max, 51);
+  assert.equal(parsed.temps.min, 43);
+  assert.ok(parsed.hours.length >= 8);
+  assert.equal(parsed.hours.find((hour) => hour.hour === 11).code, 1);
+  assert.equal(parsed.hours.find((hour) => hour.hour === 19).code, 3);
+  const described = describeDay(parsed.hours);
+  assert.match(described.phrase, /sunny/);
+  assert.equal(describeWind(parsed.hours), null);
+  assert.match(
+    forecastSentence(described.phrase, parsed.temps.max, parsed.temps.min, null),
+    /^it is .+ with a high of 51° and a low of 43°$/,
   );
 });
 

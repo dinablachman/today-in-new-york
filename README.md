@@ -6,7 +6,7 @@ The date is bold. The forecast is a plain sentence, with a small black-and-white
 
 Wind is left out on a calm or breezy day. It is added when the daytime wind is strong enough to matter: about 20 mph for a few hours, a peak near 25 mph, or gusts around 35 mph for a few hours (or a single gust near 45 mph). On those days the sentence adds and windy, and gusty, or and very windy.
 
-Forecast data is from [Open-Meteo](https://open-meteo.com/) for New York, NY. It refreshes when the page loads, and again every 15 minutes while the page stays open.
+Forecast data is from [Open-Meteo](https://open-meteo.com/) for New York, NY. If that service does not answer, the page uses the [National Weather Service](https://www.weather.gov/) hourly forecast for the same point. It refreshes when the page loads, and again every 15 minutes while the page stays open. A forecast that already loaded for today stays on screen if a later refresh fails.
 
 ## Run it locally
 
